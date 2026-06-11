@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador Hilla Doces</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; 
+            background: #fafaf8; 
+            color: #333;
+            padding: 20px;
+        }
+        .container { 
+            max-width: 900px; 
+            margin: 0 auto; 
+        }
+        .header { 
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .header h1 { 
+            font-size: 32px; 
+            color: #8E1F49; 
+            margin-bottom: 10px;
+        }
+        .header p { 
+            font-size: 16px; 
+            color: #6D4C2C; 
+        }
+        .card { 
+            background: white; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .card-header { 
+            padding: 20px; 
+            background: #f5f5f5;
+            border-left: 4px solid #8E1F49;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+        .card-header:hover {
+            background: #efefef;
+        }
+        .card-title h2 {
+            font-size: 18px;
+            color: #8E1F49;
+            margin-bottom: 5px;
+        }
+        .card-title p {
+            font-size: 14px;
+            color: #6D4C2C;
+        }
+        .card-content { 
+            padding: 20px;
+            display: none;
+        }
+        .card-content.show {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group-title {
+            font-weight: bold;
+            color: #8E1F49;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-field {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-field label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #333;
+        }
+        .form-field label.required::after {
+            content: ' *';
+            color: #d32f2f;
+        }
+        .form-field input,
+        .form-field select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+        .form-field input:focus,
+        .form-field select:focus {
+            outline: none;
+            border-color: #8E1F49;
+            background: #fffbfc;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .checkbox-group label {
+            cursor: pointer;
+            margin: 0;
+            font-size: 14px;
+        }
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: #8E1F49;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: opacity 0.2s;
+        }
+        .btn:hover:not(:disabled) {
+            opacity: 0.9;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+            font-weight: bold;
+        }
+        .success.show {
+            display: block;
+        }
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+            font-weight: bold;
+        }
+        .error.show {
+            display: block;
+        }
+        .info {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .chevron {
+            font-size: 20px;
+            transition: transform 0.3s;
+        }
+        .chevron.open {
+            transform: rotate(180deg);
+        }
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ GERADOR HILLA DOCES</h1>
+            <p>Gabriela | Thayna | Ana Caroline</p>
+        </div>
+
+        <div id="success" class="success">✅ Documentos gerados com sucesso! Baixando...</div>
+        <div id="error" class="error"></div>
+
+        <div class="info">
+            🚀 <strong>PREENCHA APENAS TAMANHO UNIFORME</strong><br>
+            Todos os dados já estão carregados. Complete: Sapato | Camiseta | Calça
+        </div>
+
+        <div id="colaboradores"></div>
+    </div>
+
+    <script>
+        const colaboradores = [
+            {
+                id: 1,
+                nome: 'GABRIELA STEFANI GOMES',
+                cpf: '399.430.908-55',
+                rg: '384236066',
+                cargo: 'ASSISTENTE DE GERENTE',
+                tipo: 'CLT',
+                salario: '2700.00',
+                dataAdmissao: '2026-06-11',
+                ctps: '3994309',
+                serieCtps: '0855',
+                enderecoRua: 'Rua Forte Da Barra',
+                enderecoNumero: '80',
+                enderecoBairro: 'Jardim Santa Efigênia',
+                enderecoCidade: 'São Paulo',
+                dataInicioExperiencia: '2026-06-11',
+                dataFimExperiencia: '2026-07-26',
+            },
+            {
+                id: 2,
+                nome: 'THAYNA CRIZ SANTOS GARCIA',
+                cpf: '504.895.388-60',
+                rg: '57166166-X',
+                cargo: 'ASSISTENTE DE COZINHA',
+                tipo: 'CLT',
+                salario: '2130.40',
+                dataAdmissao: '2026-06-09',
+                ctps: '5048953',
+                serieCtps: '8860',
+                enderecoRua: 'Rua Antônio De Pinho De Azevedo',
+                enderecoNumero: '307',
+                enderecoBairro: 'Jardim Itacolomi',
+                enderecoCidade: 'São Paulo',
+                dataInicioExperiencia: '2026-06-09',
+                dataFimExperiencia: '2026-07-24',
+            },
+            {
+                id: 3,
+                nome: 'ANA CAROLINE DA SILVA GOMES SANTOS',
+                cpf: '589.181.178-25',
+                rg: '',
+                cargo: 'ESTAGIÁRIO(A)',
+                tipo: 'Estagio',
+                salario: '1400.00',
+                dataAdmissao: '2026-06-09',
+                ctps: '5891811',
+                serieCtps: '7825',
+                enderecoRua: 'Rua Padre Rodrigues Fernandes',
+                enderecoNumero: 'S/N',
+                enderecoBairro: 'Jardim Alfredo',
+                enderecoCidade: 'São Paulo',
+                dataInicioExperiencia: '2026-06-09',
+                dataFimExperiencia: '2026-07-24',
+            }
+        ];
+
+        function toggleCard(id) {
+            const content = document.getElementById(`content-${id}`);
+            const chevron = document.getElementById(`chevron-${id}`);
+            content.classList.toggle('show');
+            chevron.classList.toggle('open');
+        }
+
+        async function gerarDocumentos(colab) {
+            const tamanhoSapato = document.getElementById(`sapato-${colab.id}`).value;
+            const tamanhoCamiseta = document.getElementById(`camiseta-${colab.id}`).value;
+            const tamanhoCalca = document.getElementById(`calca-${colab.id}`).value;
+            const temSantander = document.getElementById(`santander-${colab.id}`).checked;
+
+            if (!tamanhoSapato || !tamanhoCamiseta || !tamanhoCalca) {
+                showError(`Preencha tamanho de uniforme para ${colab.nome}`);
+                return;
+            }
+
+            const btn = document.getElementById(`btn-${colab.id}`);
+            btn.disabled = true;
+            btn.textContent = '⏳ Gerando...';
+
+            try {
+                const tipos = ['contrato', 'imagem', 'uniformes', 'monitoramento'];
+                if (!temSantander) tipos.push('santander');
+
+                const colaboradorData = {
+                    ...colab,
+                    tamanhoSapato,
+                    tamanhoCamiseta,
+                    tamanhoCalca
+                };
+
+                for (const tipo of tipos) {
+                    await fetch('/api/gerar', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ tipo, colaborador: colaboradorData })
+                    })
+                    .then(res => res.blob())
+                    .then(blob => {
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `${tipo}_${colab.nome.replace(/\s+/g, '_')}.docx`;
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                    });
+
+                    await new Promise(resolve => setTimeout(resolve, 300));
+                }
+
+                showSuccess();
+            } catch (error) {
+                showError(`Erro: ${error.message}`);
+                console.error(error);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '✨ GERAR DOCUMENTOS';
+            }
+        }
+
+        function showSuccess() {
+            const el = document.getElementById('success');
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 4000);
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('error');
+            el.textContent = '❌ ' + msg;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 4000);
+        }
+
+        // Renderizar colaboradores
+        const container = document.getElementById('colaboradores');
+        colaboradores.forEach((colab, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="card-header" onclick="toggleCard(${colab.id})">
+                    <div class="card-title">
+                        <h2>${index + 1}. ${colab.nome}</h2>
+                        <p>${colab.cargo} • ${colab.tipo}</p>
+                    </div>
+                    <div id="chevron-${colab.id}" class="chevron open">⌄</div>
+                </div>
+                <div id="content-${colab.id}" class="card-content show">
+                    <div class="form-group">
+                        <div class="form-group-title">👕 TAMANHO UNIFORME (OBRIGATÓRIO)</div>
+                        <div class="form-row">
+                            <div class="form-field">
+                                <label class="required">Sapato</label>
+                                <input type="text" id="sapato-${colab.id}" placeholder="Ex: 39">
+                            </div>
+                            <div class="form-field">
+                                <label class="required">Camiseta</label>
+                                <select id="camiseta-${colab.id}">
+                                    <option value="">Selecione</option>
+                                    <option value="P">P</option>
+                                    <option value="M">M</option>
+                                    <option value="G">G</option>
+                                    <option value="GG">GG</option>
+                                    <option value="EGG">EGG</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label class="required">Calça</label>
+                                <select id="calca-${colab.id}">
+                                    <option value="">Selecione</option>
+                                    <option value="P">P</option>
+                                    <option value="M">M</option>
+                                    <option value="G">G</option>
+                                    <option value="GG">GG</option>
+                                    <option value="EGG">EGG</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="form-group-title">⚙️ Opções</div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="santander-${colab.id}">
+                            <label for="santander-${colab.id}">Tem conta Santander?</label>
+                        </div>
+                    </div>
+
+                    <button id="btn-${colab.id}" class="btn" onclick="gerarDocumentos({id: ${colab.id}, nome: '${colab.nome.replace(/'/g, "\\'")}', cpf: '${colab.cpf}', rg: '${colab.rg}', cargo: '${colab.cargo}', tipo: '${colab.tipo}', salario: '${colab.salario}', dataAdmissao: '${colab.dataAdmissao}', ctps: '${colab.ctps}', serieCtps: '${colab.serieCtps}', enderecoRua: '${colab.enderecoRua}', enderecoNumero: '${colab.enderecoNumero}', enderecoBairro: '${colab.enderecoBairro}', enderecoCidade: '${colab.enderecoCidade}', dataInicioExperiencia: '${colab.dataInicioExperiencia}', dataFimExperiencia: '${colab.dataFimExperiencia}'})">
+                        ✨ GERAR DOCUMENTOS
+                    </button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    </script>
+</body>
+</html>
